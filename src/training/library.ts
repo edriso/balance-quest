@@ -1,211 +1,103 @@
+// Structure of the training library. All wording lives in src/i18n/ar.ts and src/i18n/en.ts,
+// keyed by the stable ids below, so both languages share the same exercises and saved progress.
+
 export const levels = [
-  { id: 1, title: 'أساسيات التوازن', description: 'ابدأ بوقفة سهلة، ثم خذ خطواتك الأولى.', kind: 'تمارين منزلية', color: 'green' },
-  { id: 2, title: 'ثباتٌ أقوى', description: 'تحرّك قليلًا إلى الأمام وإلى الجانبين مع الحفاظ على توازنك.', kind: 'تمارين منزلية', color: 'yellow' },
-  { id: 3, title: 'تناسق الحركة', description: 'حافظ على توازنك وأنت تخطو وتغيّر اتجاهك.', kind: 'تمارين منزلية', color: 'peach' },
-  { id: 4, title: 'استعدّ للركوب', description: 'تعرّف على الفرامل وكيف تقف أو تجلس قبل أن تبدأ الحركة.', kind: 'قبل الحركة', color: 'blue' },
-  { id: 5, title: 'تدرّب على الركوب', description: 'اختر الدراجة أو السكوتر وتدرّب مع شخص بالغ يعرف الركوب.', kind: 'في الخارج مع شخص بالغ', color: 'green' },
+  { id: 1, color: 'green', kind: 'home' },
+  { id: 2, color: 'yellow', kind: 'home' },
+  { id: 3, color: 'peach', kind: 'home' },
+  { id: 4, color: 'blue', kind: 'prep' },
+  { id: 5, color: 'green', kind: 'outdoor' },
 ] as const
 
 export type Level = typeof levels[number]
-export type Ride = 'Bicycle' | 'E-scooter'
-export const rideNames: Record<Ride, string> = { Bicycle: 'الدراجة', 'E-scooter': 'السكوتر الكهربائي' }
+export type LevelId = Level['id']
+export type LevelKind = Level['kind']
+
+export const rides = ['Bicycle', 'E-scooter'] as const
+export type Ride = typeof rides[number]
+
 export type DiagramName = 'stance' | 'single' | 'tandem' | 'straight' | 'squat' | 'forward' | 'side' | 'stagger' | 'heel' | 'steps' | 'turn' | 'taps' | 'deck' | 'mount' | 'bike' | 'stop' | 'wide' | 'circle' | 'slalom' | 'eight'
 
-export interface Exercise {
+const indoorPlan = [
+  ['steady-stance', 1, 'stance'],
+  ['single-leg', 1, 'single'],
+  ['heel-to-toe-stand', 1, 'tandem'],
+  ['walk-the-line', 1, 'straight'],
+  ['mini-squats', 2, 'squat'],
+  ['forward-shifts', 2, 'forward'],
+  ['side-shifts', 2, 'side'],
+  ['staggered-stance', 2, 'stagger'],
+  ['heel-raises', 2, 'heel'],
+  ['tandem-walk', 3, 'tandem'],
+  ['line-steps', 3, 'steps'],
+  ['side-steps', 3, 'side'],
+  ['direction-change', 3, 'turn'],
+  ['foot-taps', 3, 'taps'],
+  ['scooter-stance', 4, 'deck'],
+  ['relaxed-riding', 4, 'stagger'],
+  ['gentle-steering', 4, 'turn'],
+  ['mount-and-dismount', 4, 'mount'],
+  ['ride-basics', 4, 'bike'],
+] as const satisfies ReadonlyArray<readonly [string, LevelId, DiagramName]>
+
+const ridePlan = [
+  ['straight', 'straight'],
+  ['stops', 'stop'],
+  ['wide-turns', 'wide'],
+  ['circles', 'circle'],
+  ['slalom', 'slalom'],
+  ['figure-eight', 'eight'],
+] as const satisfies ReadonlyArray<readonly [string, DiagramName]>
+
+export type IndoorId = typeof indoorPlan[number][0]
+export type RideDrillId = typeof ridePlan[number][0]
+
+interface ExerciseBase {
   id: string
-  level: Level['id']
-  title: string
-  description: string
+  level: LevelId
+  /** Timer length. Outdoor guides have no timer. */
   seconds: number
   diagram: DiagramName
-  steps: readonly string[]
-  mistake: string
-  easier: string
-  ride?: Ride
-  reps?: string
 }
 
-function drill(
-  level: Level['id'], id: string, title: string, description: string,
-  diagram: DiagramName, steps: readonly string[], mistake: string, easier: string, reps?: string,
-): Exercise {
-  return { level, id, title, description, seconds: 60, diagram, steps, mistake, easier, reps }
+export interface IndoorExercise extends ExerciseBase {
+  id: IndoorId
+  ride?: undefined
 }
 
-const indoor: Exercise[] = [
-  drill(1, 'steady-stance', 'وقفة ثابتة', 'قف على قدميك براحة، من غير أن تميل إلى جانب.', 'stance', [
-    'قف بجانب طاولة ثقيلة لا تتحرّك. ضع قدميك جنبًا إلى جنب، واترك بينهما مسافة صغيرة كما في الرسم.',
-    'اثنِ ركبتيك قليلًا. اثبت على القدمين من دون أن تميل إلى إحداهما.',
-    'انظر إلى نقطة أمامك وتنفّس بهدوء.',
-  ], 'شدّ ركبتيك أو الميل على قدم واحدة.', 'أمسك الطاولة بكلتا يديك. جرّب الوقوف لبضع ثوانٍ، ثم استرح.'),
-  drill(1, 'single-leg', 'الوقوف على قدم واحدة', 'ارفع قدمًا قليلًا وأنت تمسك بطاولة ثابتة.', 'single', [
-    'أمسك بطاولة لا تتحرّك. انقل وزنك ببطء إلى قدم واحدة.',
-    'ارفع القدم الأخرى عن الأرض قليلًا. اثنِ ركبة الساق التي تقف عليها قليلًا.',
-    'حاول الثبات حتى ١٠ ثوانٍ. أنزل قدمك وجرّب بالقدم الأخرى.',
-  ], 'رفع القدم عاليًا أو شدّ ركبة الساق التي تقف عليها.', 'أبقِ أصابع القدم التي تريد رفعها تلامس الأرض برفق.', 'حتى ١٠ ثوانٍ لكل قدم'),
-  drill(1, 'heel-to-toe-stand', 'قدم أمام الأخرى', 'جرّب الوقوف وقدماك على خط واحد.', 'tandem', [
-    'قف بجانب طاولة لا تتحرّك. أمسك بها عند الحاجة.',
-    'ضع الجزء الخلفي من قدمك الأمامية أمام أصابع قدمك الخلفية، كما في الرسم. انظر أمامك.',
-    'حاول الثبات حتى ١٠ ثوانٍ. بعدها قدّم القدم الأخرى.',
-  ], 'تقريب القدمين أكثر مما تستطيع معه الوقوف براحة.', 'حرّك القدم الأمامية خطوة صغيرة إلى الجانب.', 'حتى ١٠ ثوانٍ لكل قدم'),
-  drill(1, 'walk-the-line', 'المشي على خطّ مستقيم', 'امشِ خطوات هادئة في خط مستقيم.', 'straight', [
-    'تخيّل خطًا على أرض خالية قرب جدار.',
-    'امشِ على الخط ببطء. انظر أمامك وأبقِ يدك قريبة من الجدار.',
-    'توقّف في النهاية. استدر بخطوات صغيرة ثم عُد.',
-  ], 'المشي بسرعة أو النظر إلى الأرض طوال الوقت.', 'امشِ بجانب الخط واترك مسافة صغيرة بين قدميك.'),
-  drill(2, 'mini-squats', 'ثني الركبتين قليلًا', 'انزل قليلًا كأنك ستجلس، ثم قف من جديد.', 'squat', [
-    'أمسك بطاولة لا تتحرّك. قف وقدماك جنبًا إلى جنب وبينهما مسافة صغيرة.',
-    'ادفع جسمك إلى الخلف قليلًا كأنك ستجلس. اثنِ ركبتيك قليلًا.',
-    'أبقِ كعبيك على الأرض. قف من جديد ببطء.',
-  ], 'النزول حتى يرتفع كعب القدم أو تميل الركبتان إلى الداخل.', 'اثنِ ركبتيك قليلًا جدًا. توقّف لحظة قبل أن تكرّر الحركة.', '٥ إلى ٨ مرات ببطء'),
-  drill(2, 'forward-shifts', 'ميل خفيف للأمام والخلف', 'تعلّم كيف تميل قليلًا وقدماك على الأرض.', 'forward', [
-    'قف وكلتا قدميك على الأرض. أمسك بطاولة لا تتحرّك.',
-    'حرّك وزنك قليلًا نحو أصابع قدميك. قف مستقيمًا من جديد.',
-    'حرّك وزنك قليلًا نحو كعبيك ثم قف مستقيمًا. أبقِ قدميك على الأرض طوال الوقت.',
-  ], 'الميل إلى حدّ ارتفاع أصابع القدمين أو الكعبين.', 'جرّب ميلًا صغيرًا جدًا.'),
-  drill(2, 'side-shifts', 'ميل خفيف يمينًا ويسارًا', 'انقل وزنك من قدم إلى أخرى من دون أن ترفع أيّ قدم.', 'side', [
-    'قف قرب طاولة لا تتحرّك. اترك مسافة صغيرة بين قدميك.',
-    'مِل قليلًا نحو القدم اليمنى. أبقِ القدمين على الأرض.',
-    'قِف مستقيمًا من جديد. كرّر الحركة نحو القدم اليسرى.',
-  ], 'الميل إلى الجانب أكثر مما تستطيع معه الوقوف براحة.', 'أمسك الطاولة بكلتا يديك وقلّل الميل.'),
-  drill(2, 'staggered-stance', 'وقفة بخطوة إلى الأمام', 'تدرّب على الوقوف وإحدى قدميك أمام الأخرى بقليل.', 'stagger', [
-    'أمسك بطاولة لا تتحرّك. قدّم قدمًا خطوة صغيرة.',
-    'انظر إلى الرسم. اترك مسافة إلى الجانب بين القدمين، واثنِ ركبتيك قليلًا.',
-    'قف على القدمين من دون أن تميل. بعدها قدّم القدم الأخرى.',
-  ], 'وضع القدمين على خط واحد قبل أن تصبح الوقفة سهلة.', 'خذ خطوة أقصر واترك مسافة أكبر بين القدمين.'),
-  drill(2, 'heel-raises', 'رفع الكعبين ببطء', 'ارفع الجزء الخلفي من قدميك ثم أنزله ببطء.', 'heel', [
-    'أمسك بطاولة لا تتحرّك بكلتا يديك.',
-    'ارفع كعبيك قليلًا. أبقِ مقدّمة القدمين على الأرض.',
-    'أنزل كعبيك ببطء. توقّف لحظة ثم كرّر.',
-  ], 'الاندفاع إلى الأمام أو الميل إلى الجهة الخارجية من قدميك.', 'ارفع كعبيك مسافة صغيرة جدًا.', '٥ إلى ٨ مرات ببطء'),
-  drill(3, 'tandem-walk', 'المشي قدمًا أمام الأخرى', 'امشِ كأنك تتبع خطًا ضيّقًا.', 'tandem', [
-    'اختر مكانًا خاليًا قرب جدار.',
-    'مع كل خطوة، ضع كعب القدم الأمامية أمام أصابع القدم الخلفية.',
-    'انظر أمامك. انتظر حتى تثبت قبل أن تخطو مرة أخرى.',
-  ], 'أخذ الخطوة التالية قبل أن تثبت.', 'اترك فراغًا صغيرًا بين كعب القدم وأصابع القدم الأخرى.'),
-  drill(3, 'line-steps', 'خطوة فوق خطّ وهمي', 'تخيّل خطًا على الأرض وتمرّن على تخطّيه.', 'steps', [
-    'تخيّل خطًا أمامك بجانب طاولة لا تتحرّك.',
-    'ضع قدمًا على الجهة الأخرى من الخط. ثم انقل القدم الثانية.',
-    'استدر بخطوات صغيرة. كرّر الحركة وابدأ بالقدم الأخرى.',
-  ], 'وضع شيء على الأرض قد تتعثّر به.', 'خذ خطوة أقصر وأمسك الطاولة طوال الحركة.'),
-  drill(3, 'side-steps', 'خطوات جانبية', 'خذ خطوات قصيرة إلى اليمين واليسار.', 'side', [
-    'قف أمام طاولة لا تتحرّك. اترك مسافة صغيرة بين قدميك.',
-    'خذ خطوة إلى الجانب. قرّب القدم الأخرى مع ترك مسافة صغيرة بين القدمين.',
-    'خذ بضع خطوات ببطء يمينًا، ثم يسارًا.',
-  ], 'تمرير قدم أمام الأخرى أو جمع القدمين حتى تتلامسا.', 'خذ خطوة صغيرة واحدة في كل اتجاه، ثم توقّف.'),
-  drill(3, 'direction-change', 'تغيير الاتجاه', 'توقّف ثم غيّر اتجاهك بخطوات صغيرة.', 'turn', [
-    'امشِ ببطء في مكان خالٍ قرب جدار.',
-    'توقّف قبل أن تغيّر اتجاهك.',
-    'استدر بخطوات صغيرة، ثم امشِ في الاتجاه الجديد.',
-  ], 'لفّ جسمك بسرعة مع بقاء قدم واحدة ثابتة.', 'استدر نحو الجانب فقط، بدل أن تستدير إلى الخلف.'),
-  drill(3, 'foot-taps', 'لمس الأرض بالقدمين بالتناوب', 'المس نقطتين أمامك، قدمًا بعد الأخرى.', 'taps', [
-    'تخيّل نقطتين على الأرض أمام قدميك، قرب طاولة لا تتحرّك.',
-    'المس نقطة بقدم واحدة. أعد القدم إلى مكانها.',
-    'توقّف لحظة. المس النقطة الثانية بالقدم الأخرى.',
-  ], 'مدّ قدمك بعيدًا حتى تضطر إلى الانحناء.', 'قرّب النقطتين من قدميك.'),
-  drill(4, 'scooter-stance', 'أين تضع قدميك على السكوتر؟', 'جرّب الوقفة على الأرض أولًا.', 'deck', [
-    'تخيّل مكان اللوح الذي تقف عليه في السكوتر، على أرض غير زلقة.',
-    'ضع قدمًا في مقدّمة اللوح الذي تخيّلته، والأخرى خلفها.',
-    'جرّب تقديم القدم الأخرى. أبقِ يدك قريبة من طاولة لا تتحرّك.',
-  ], 'لفّ قدميك إلى درجة تُشعرك بالشدّ أو الألم.', 'تخيّل لوحًا أعرض.'),
-  drill(4, 'relaxed-riding', 'وقفة مريحة للركوب', 'تدرّب على هذه الوقفة وقدماك على الأرض.', 'stagger', [
-    'قف قرب طاولة لا تتحرّك وقدّم قدمًا خطوة صغيرة.',
-    'أرخِ كتفيك واثنِ ركبتيك قليلًا.',
-    'انظر أمامك وتنفّس بهدوء. بعدها قدّم القدم الأخرى.',
-  ], 'شدّ الركبتين أو حبس النفس.', 'ابدأ وقدماك جنبًا إلى جنب.'),
-  drill(4, 'gentle-steering', 'تحريك المقود بهدوء', 'لاحظ كيف يغيّر المقود اتجاه العجلة الأمامية.', 'turn', [
-    'مِل قليلًا يمينًا ويسارًا وقدماك على الأرض.',
-    'قف بجانب الدراجة أو السكوتر المطفأ. اطلب من شخص بالغ يعرف الركوب أن يثبّته.',
-    'حرّك المقود، أي الجزء الذي تمسكه لتغيّر الاتجاه، قليلًا. راقب العجلة الأمامية ثم أعد المقود إلى الوسط.',
-  ], 'لفّ المقود فجأة أو الميل بقوة.', 'جرّب الميل الخفيف فقط وقدماك على الأرض.'),
-  drill(4, 'mount-and-dismount', 'الصعود والنزول بثبات', 'تعلّم الصعود والنزول من دون أن تتحرّك الدراجة أو السكوتر.', 'mount', [
-    'اطلب من شخص بالغ تثبيت الدراجة أو السكوتر على أرض مستوية. أطفئ السكوتر قبل التدريب.',
-    'اطلب منه أن يريك كيف تمسك الفرامل وتصعد. جرّب الصعود بمساعدته.',
-    'انزل بمساعدته. ثبّت قدميك على الأرض ثم اترك المقود.',
-  ], 'الصعود بينما تتحرّك العجلات أو يعمل محرّك السكوتر.', 'جرّب الحركة وأنت على الأرض بجانب الدراجة أو السكوتر.'),
-  drill(4, 'ride-basics', 'تعرّف على الفرامل والمقود', 'الفرامل تساعدك على التوقّف، والمقود يساعدك على تغيير الاتجاه.', 'bike', [
-    'ابحث عن الفرامل وأنت واقف بجانب الدراجة أو السكوتر المطفأ.',
-    'اطلب من شخص بالغ يعرف الركوب أن يريك كيف تستخدم الفرامل لتتوقّف بهدوء.',
-    'اختر نقطة أمامك وانظر إليها. جرّب ذلك أولًا وأنت واقف على الأرض.',
-  ], 'استعمال الفرامل قبل أن تعرف كيف تعمل في دراجتك أو سكوترك.', 'اطلب من الشخص البالغ أن يريك كل فرامل وما تفعله.'),
-]
-
-const ridingDrills = [
-  {
-    id: 'straight', title: 'السير في خطّ مستقيم', diagram: 'straight',
-    description: 'اتبع خطًا واسعًا وواضحًا بسرعة بطيئة.',
-    steps: ['اتفق مع الشخص البالغ على خط للسير ومكان للتوقّف قبل نهايته.', 'انظر أمامك وسِر ببطء. أبقِ يديك على المقود.', 'خفّف سرعتك شيئًا فشيئًا، ثم توقّف في المكان الذي اخترتماه.'],
-    mistake: 'النظر إلى العجلة الأمامية طوال الوقت.',
-    easier: 'ابدأ بخط أقصر. يمكنك أيضًا المشي بجانب الدراجة أو السكوتر وتجربة الفرامل.',
-  },
-  {
-    id: 'stops', title: 'الانطلاق والتوقّف', diagram: 'stop',
-    description: 'تحرّك مسافة قصيرة ثم توقّف عند علامة واضحة.',
-    steps: ['اطلب من الشخص البالغ أن يريك كيف تبدأ الحركة وتستخدم الفرامل.', 'تحرّك مسافة قصيرة وببطء. ابدأ باستخدام الفرامل برفق قبل العلامة.', 'بعد التوقّف تمامًا، ثبّت قدميك على الأرض قبل أن تبدأ مرة أخرى.'],
-    mistake: 'استخدام الفرامل فجأة أو الانتظار حتى تصل إلى العلامة.',
-    easier: 'امشِ بجانب الدراجة أو السكوتر وجرّب الفرامل على الأرض.',
-  },
-  {
-    id: 'wide-turns', title: 'دوران واسع', diagram: 'wide',
-    description: 'تدرّب على دورة واحدة واسعة بعد السير في خط مستقيم.',
-    steps: ['ابدأ بهذا التمرين بعد أن تستطيع السير مستقيمًا والتوقّف بهدوء.', 'خفّف سرعتك قبل الدوران. انظر إلى المكان الذي ستخرج منه.', 'حرّك المقود برفق. استقم بعد الدوران قبل أن تتوقّف.'],
-    mistake: 'الدوران بسرعة أو تضييق الدورة فجأة.',
-    easier: 'اجعل الدورة أوسع. يمكنك المشي في المكان أولًا مع الشخص البالغ.',
-  },
-  {
-    id: 'circles', title: 'دوائر كبيرة', diagram: 'circle',
-    description: 'اتبع دائرة واسعة في كل اتجاه.',
-    steps: ['بعد أن يصبح الدوران الواسع سهلًا، اختر مكانًا يتّسع لدائرة كبيرة.', 'سِر ببطء وانظر إلى الجزء التالي من الدائرة.', 'اخرج من الدائرة في خط مستقيم وتوقّف. جرّب الاتجاه الآخر بعد ذلك.'],
-    mistake: 'النظر إلى وسط الدائرة بدل أن تنظر أمامك في الطريق.',
-    easier: 'جرّب جزءًا من الدائرة فقط. اخرج في خط مستقيم قبل أن تتوقّف.',
-  },
-  {
-    id: 'slalom', title: 'الدوران حول علامات', diagram: 'slalom',
-    description: 'مرّ يمين علامة ثم يسار العلامة التالية.',
-    steps: ['بعد أن يصبح الدوران الواسع سهلًا، اطلب من الشخص البالغ وضع علامات لينة ومتباعدة.', 'دُر حول كل علامة ببطء. بدّل جهة الدوران مع كل علامة.', 'إذا اهتز توازنك، اخرج من الطريق وتوقّف في مكان خالٍ.'],
-    mistake: 'وضع العلامات قريبة جدًا أو محاولة المرور بسرعة.',
-    easier: 'ابدأ بعلامتين فقط واترك مسافة أكبر بينهما.',
-  },
-  {
-    id: 'figure-eight', title: 'مسار على شكل ٨', diagram: 'eight',
-    description: 'اتبع دائرتين واسعتين كما في الرسم.',
-    steps: ['بعد أن تصبح الدوائر سهلة في الاتجاهين، ارسم في ذهنك دائرتين واسعتين مع الشخص البالغ.', 'أكمل الدائرة الأولى. اعبر بين الدائرتين ببطء، ثم دُر في الاتجاه الآخر.', 'اخرج من المسار في خط مستقيم. توقّف في مكان خالٍ.'],
-    mistake: 'الدوران بحدّة عند نقطة التقاء الدائرتين.',
-    easier: 'جرّب كل دائرة وحدها قبل الجمع بينهما.',
-  },
-] satisfies ReadonlyArray<Omit<Exercise, 'level' | 'seconds' | 'ride'>>
-
-const rideCheck: Record<Ride, string> = {
-  Bicycle: 'اطلب من الشخص البالغ فحص مقاس الدراجة والعجلات والفرامل. جرّب الفرامل وأنت تمشي بجانبها أولًا.',
-  'E-scooter': 'راجع مع الشخص البالغ العمر والوزن المسموح بهما في دليل السكوتر، وأين يُسمح لك بركوبه. افحصا العجلات والفرامل معًا. اركب وحدك على السكوتر وليبقَ الشخص البالغ قريبًا منك. اختر أقل سرعة إذا أمكن ضبطها.',
+export interface RideExercise extends ExerciseBase {
+  ride: Ride
+  drill: RideDrillId
 }
-const rides: Ride[] = ['Bicycle', 'E-scooter']
-const outdoor: Exercise[] = rides.flatMap((ride) => ridingDrills.map((item) => ({
-  ...item,
-  id: (ride === 'Bicycle' ? 'bike-' : 'scooter-') + item.id,
+
+export type Exercise = IndoorExercise | RideExercise
+
+const indoor: IndoorExercise[] = indoorPlan.map(([id, level, diagram]) => ({ id, level, diagram, seconds: 60 }))
+
+const outdoor: RideExercise[] = rides.flatMap((ride) => ridePlan.map(([drill, diagram]): RideExercise => ({
+  id: `${ride === 'Bicycle' ? 'bike' : 'scooter'}-${drill}`,
   level: 5,
   seconds: 0,
+  diagram,
   ride,
-  steps: [
-    rideCheck[ride],
-    ...(ride === 'Bicycle' && item.id === 'straight'
-      ? ['في أول تدريب، اطلب من الشخص البالغ أن يساعدك. عندما تستطيع لمس الأرض والوصول إلى الفرامل بسهولة، ادفع الأرض بقدميك دفعات قصيرة على أرض مستوية.']
-      : []),
-    ...item.steps,
-  ],
+  drill,
 })))
 
-export const exercises = [...indoor, ...outdoor]
+export const indoorIds = indoorPlan.map(([id]) => id)
+export const rideDrillIds = ridePlan.map(([id]) => id)
+export const exercises: Exercise[] = [...indoor, ...outdoor]
 export const exerciseIndex = new Map(exercises.map((exercise) => [exercise.id, exercise]))
-export const forLevel = (level: Level['id']) => exercises.filter((exercise) => exercise.level === level)
-export const difficulty = (exercise: Exercise) => exercise.level === 1 ? 'للبداية' : exercise.level < 4 ? 'الخطوة التالية' : 'قبل الركوب'
+export const forLevel = (level: LevelId) => exercises.filter((exercise) => exercise.level === level)
+
+export type Difficulty = 'start' | 'next' | 'prep'
+export const difficulty = (exercise: Exercise): Difficulty => exercise.level === 1 ? 'start' : exercise.level < 4 ? 'next' : 'prep'
 
 export const durations = [5, 10, 15] as const
 export type Duration = typeof durations[number]
 export const sessionInfo = {
-  5: { title: 'بداية خفيفة', color: 'green', restSeconds: 20 },
-  10: { title: 'تمرين متوازن', color: 'yellow', restSeconds: 17 },
-  15: { title: 'تدرّب على مهل', color: 'peach', restSeconds: 16 },
+  5: { color: 'green', restSeconds: 20 },
+  10: { color: 'yellow', restSeconds: 17 },
+  15: { color: 'peach', restSeconds: 16 },
 } as const
 
 export function makeQueue(minutes: Duration, latestLevel: number, focus?: 1 | 2 | 3, completed: ReadonlySet<string> = new Set()) {
@@ -215,30 +107,9 @@ export function makeQueue(minutes: Duration, latestLevel: number, focus?: 1 | 2 
   return Array.from({ length: count }, (_, index) => ordered[index % ordered.length].id)
 }
 
-export const encouragements = [
-  'خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.',
-  'لا تستعجل. الثبات يأتي مع التكرار.',
-  'اهتززت قليلًا؟ لا بأس، هكذا نتعلّم التوازن.',
-  'خمس دقائق اليوم تكفي. هيّا بنا!',
-  'إذا صعب التمرين، فجرّب الطريقة الأسهل. هذا تقدّم أيضًا.',
-  'تنفّس بهدوء، وانظر أمامك، ثم ابدأ.',
-  'أنت تتعلّم مهارة جديدة. افخر بكل خطوة!',
-]
-
-export function encouragementFor(time: number) {
+/** Picks one item per local calendar day, so a daily message stays the same all day. */
+export function pickForDay<T>(items: readonly T[], time: number): T {
   const date = new Date(time)
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
-  return encouragements[day % encouragements.length]
+  return items[day % items.length]
 }
-
-export const indoorSafety = [
-  'اختر أرضًا مستوية لا تنزلق عليها، وأبعد الأشياء عن طريقك.',
-  'تدرّب قرب جدار أو طاولة لا تتحرّك.',
-  'توقّف إذا شعرت بألم أو دوخة أو انزعاج.',
-]
-
-export const outdoorSafety = [
-  'البس خوذة تناسب رأسك وأغلق حزامها. استخدم أدوات الوقاية المناسبة.',
-  'تدرّب مع شخص بالغ يعرف الركوب في مكان مستوٍ يسمح بالركوب وبعيد عن السيارات.',
-  'اقرأ الخطوات قبل الركوب وضع هاتفك جانبًا. عد إلى هاتفك بعد أن تتوقّف وتنزل.',
-]

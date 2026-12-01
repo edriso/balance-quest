@@ -109,6 +109,41 @@ describe('practice experience', () => {
     expect(screen.getByText('أساسيات التوازن · التمرين ١ من ٢')).toBeTruthy()
   })
 
+  it('switches to plain English from the home page and keeps the choice', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    expect(document.documentElement.dir).toBe('rtl')
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(screen.getByRole('heading', { name: "Welcome! Let's practice" })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Balance basics' })).toBeTruthy()
+    expect(screen.getByText("You've finished 0 of 31 exercises")).toBeTruthy()
+    unmount()
+
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'العربية' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Start training' }))
+    expect(await screen.findByRole('heading', { name: 'Steady stance' })).toBeTruthy()
+    expect(screen.getByRole('timer', { name: 'Time left' }).textContent).toBe('1:00')
+    expect(screen.getByText('Balance basics · Exercise 1 of 4')).toBeTruthy()
+    expect(screen.getByRole('img', { name: /Two shoes side by side/ })).toBeTruthy()
+    expect(loadProgress().draft?.title).toBe('level:1')
+  })
+
+  it('shows the same saved progress in either language', async () => {
+    const user = userEvent.setup()
+    saveProgress({ ...emptyProgress, entries: [{ id: 'a:0', exerciseId: 'steady-stance', seconds: 60, at: Date.UTC(2026, 0, 5) }] })
+    window.history.replaceState({}, '', '/#progress')
+    render(<App />)
+    expect(screen.getByText('وقفة ثابتة')).toBeTruthy()
+    await user.click(screen.getByRole('link', { name: 'التدريب' }))
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    await user.click(screen.getByRole('link', { name: 'My progress' }))
+    expect(screen.getByText('Steady stance')).toBeTruthy()
+    expect(screen.getByText('XP points').previousElementSibling?.textContent).toBe('20')
+  })
+
   it('keeps the exercise library within Training and opens a requested level', () => {
     window.history.replaceState({}, '', '/#level/2')
     render(<App />)

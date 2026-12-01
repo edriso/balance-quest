@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { durations, encouragementFor, encouragements, exerciseIndex, exercises, forLevel, makeQueue, sessionInfo } from './library'
-import { achievements, clockElapsed, createPlan, emptyClock, emptyProgress, loadProgress, logExercise, logSession, saveProgress, storageKey, summarize } from './progress'
+import { durations, exerciseIndex, exercises, forLevel, makeQueue, pickForDay, sessionInfo } from './library'
+import { achievements, clockElapsed, createPlan, emptyClock, emptyProgress, loadProgress, logExercise, logSession, planTitleKey, saveProgress, storageKey, summarize } from './progress'
 
 afterEach(() => localStorage.clear())
 
@@ -12,13 +12,13 @@ describe('training library', () => {
     expect(forLevel(5).filter((item) => item.ride === 'E-scooter')).toHaveLength(6)
   })
 
-  it('keeps the daily encouragement the same all day and changes it the next day', () => {
+  it('keeps a daily pick the same all day and changes it the next day', () => {
+    const items = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
     const morning = new Date(2026, 11, 1, 0, 5).getTime()
     const night = new Date(2026, 11, 1, 23, 55).getTime()
     const tomorrow = new Date(2026, 11, 2, 9, 0).getTime()
-    expect(encouragementFor(morning)).toBe(encouragementFor(night))
-    expect(encouragementFor(tomorrow)).not.toBe(encouragementFor(morning))
-    expect(encouragements).toContain(encouragementFor(tomorrow))
+    expect(pickForDay(items, morning)).toBe(pickForDay(items, night))
+    expect(pickForDay(items, tomorrow)).not.toBe(pickForDay(items, morning))
   })
 
   it('keeps quick practice close to the selected duration with safe beginner defaults', () => {
@@ -74,6 +74,16 @@ describe('progress and persistence', () => {
     const progress = { ...first, rest: false, draft: createPlan('Balance Boost', makeQueue(5, 1), 5) }
     saveProgress(progress)
     expect(loadProgress()).toEqual(progress)
+  })
+
+  it('names plans by stable keys and still reads older saved titles', () => {
+    expect(planTitleKey(createPlan('level:2', ['mini-squats'], 5))).toEqual({ kind: 'level', level: 2 })
+    expect(planTitleKey(createPlan('session:10', ['steady-stance'], 10))).toEqual({ kind: 'session', minutes: 10 })
+    expect(planTitleKey(createPlan('Build Stability', ['mini-squats'], 5))).toEqual({ kind: 'level', level: 2 })
+    expect(planTitleKey(createPlan('تناسق الحركة', ['tandem-walk'], 5))).toEqual({ kind: 'level', level: 3 })
+    expect(planTitleKey(createPlan('بداية خفيفة', ['steady-stance'], 5))).toEqual({ kind: 'session', minutes: 5 })
+    expect(planTitleKey(createPlan('constructor', ['steady-stance'], 5))).toEqual({ kind: 'session', minutes: 5 })
+    expect(planTitleKey(createPlan('وقفة ثابتة', ['steady-stance']))).toMatchObject({ kind: 'exercise', exercise: { id: 'steady-stance' } })
   })
 
   it('recovers from invalid values and storage errors', () => {

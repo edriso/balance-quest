@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18n'
 import type { DiagramName, Ride } from '../training/library'
 
 function Shoe({ fill = '#f8f4df' }: { fill?: string }) {
@@ -56,34 +57,12 @@ const routes: Partial<Record<DiagramName, string>> = {
   turn: 'M62 195h74q69 0 70-75m-11 17 11-17 11 17',
 }
 
-const diagramLabels: Record<DiagramName, string> = {
-  stance: 'الحذاءان جنبًا إلى جنب وبينهما مسافة صغيرة. أصابع القدمين إلى الأمام.',
-  single: 'حذاء ثابت على الأرض، وسهم يشير إلى رفع القدم الأخرى قليلًا.',
-  tandem: 'الجزء الخلفي من حذاء يلامس مقدّمة الحذاء الآخر على خط واحد.',
-  straight: 'مسار مستقيم يبدأ عند النقطة وينتهي عند السهم.',
-  squat: 'يبقى الحذاءان على الأرض، ويشير السهمان إلى أسفل لتوضيح حركة النزول.',
-  forward: 'أسهم بجانب الحذاءين تشير إلى نقل الوزن للأمام والخلف.',
-  side: 'سهم إلى اليمين وآخر إلى اليسار بجانب الحذاءين.',
-  stagger: 'قدم أمام الأخرى قليلًا، وبينهما مسافة صغيرة إلى الجانب.',
-  heel: 'سهمان يشيران إلى رفع الكعبين معًا.',
-  steps: 'خطّ متقطّع أمام الحذاءين وسهم يبيّن اتجاه الخطوة.',
-  turn: 'مسار مستقيم ينعطف برفق إلى جانب واحد.',
-  taps: 'نقطتان أمام الحذاءين، هدفٌ لكل قدم.',
-  deck: 'قدم في مقدّمة لوح السكوتر، والقدم الثانية خلفها.',
-  mount: 'رسم لدراجة يشير فيه السهم إلى موضع الصعود.',
-  bike: 'دراجة من الجانب تظهر فيها العجلتان والهيكل والمقود.',
-  stop: 'مسار مستقيم ينتهي عند خطّ التوقّف.',
-  wide: 'مسار مستقيم يتبعه منعطف واسع.',
-  circle: 'مسار دائري واسع مع سهم يشير إلى اتجاه السير.',
-  slalom: 'مسار يمرّ يمين علامة ثم يسار العلامة التالية.',
-  eight: 'دائرتان واسعتان تلتقيان في المنتصف.',
-}
-
 const routeStart: Partial<Record<DiagramName, [number, number]>> = {
   straight: [61, 160], stop: [61, 160], wide: [62, 195], turn: [62, 195], slalom: [52, 158],
 }
 
 export function Diagram({ name, ride }: { name: DiagramName; ride?: Ride }) {
+  const { copy } = useI18n()
   const route = routes[name]
   const start = routeStart[name]
   const split = name === 'stagger' || name === 'tandem' || name === 'deck' || name === 'single'
@@ -91,7 +70,7 @@ export function Diagram({ name, ride }: { name: DiagramName; ride?: Ride }) {
   const secondX = name === 'deck' || name === 'tandem' ? 174 : 212
 
   return (
-    <svg viewBox="0 0 340 280" className="diagram" role="img" aria-label={diagramLabels[name]}>
+    <svg viewBox="0 0 340 280" className="diagram" role="img" aria-label={copy.diagrams[name]}>
       <ellipse cx="170" cy="141" rx="137" ry="107" fill="#e1ebd8" />
       <ellipse cx="170" cy="141" rx="123" ry="94" fill="none" stroke="#9ab397" strokeDasharray="3 8" />
       {route ? (

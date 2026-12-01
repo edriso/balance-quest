@@ -1,5 +1,4 @@
-import { minuteLabel, num } from '../locale'
-import { durations, exerciseIndex, forLevel, levels, sessionInfo, type Duration, type Level } from './library'
+import { durations, exerciseIndex, forLevel, levels, type Duration, type Exercise, type LevelId } from './library'
 
 export const storageKey = 'balance-quest.v1'
 export const exerciseXp = 20
@@ -137,27 +136,37 @@ export function summarize(progress: Progress) {
   return { completed, byLevel, current, seconds, xp: completed.size * exerciseXp }
 }
 
-export const achievements = [
-  { title: 'الخطوة الأولى', description: 'أكمل تمرينك الأول.', goal: (stats: Stats) => stats.completed.size >= 1 },
-  { title: 'بداية الثبات', description: 'أكمل تمرينين مختلفين.', goal: (stats: Stats) => stats.completed.size >= 2 },
-  { title: 'خطوات ثابتة', description: 'أكمل تمارين أساسيات التوازن.', goal: (stats: Stats) => levelDone(stats, 1) },
-  { title: 'ثبات أقوى', description: 'أكمل تمارين المستوى الثاني.', goal: (stats: Stats) => levelDone(stats, 2) },
-  { title: 'إنجازات صغيرة', description: 'أكمل ثلاث جلسات تدريب سريع.', goal: (_stats: Stats, progress: Progress) => progress.sessions.length >= 3 },
-  { title: 'أساسيات الركوب', description: 'أكمل تمارين الاستعداد قبل الركوب.', goal: (stats: Stats) => levelDone(stats, 4) },
-]
+export const achievementIds = ['first-step', 'finding-balance', 'steady-feet', 'stability-builder', 'small-wins', 'ready-to-roll'] as const
+export type AchievementId = typeof achievementIds[number]
 export type Stats = ReturnType<typeof summarize>
-const levelDone = (stats: Stats, level: Level['id']) => stats.byLevel[level - 1] === forLevel(level).length
+const levelDone = (stats: Stats, level: LevelId) => stats.byLevel[level - 1] === forLevel(level).length
 
-export function practiceTime(seconds: number) {
-  if (seconds > 0 && seconds < 60) return 'أقل من دقيقة'
-  const minutes = Math.floor(seconds / 60)
-  return minutes < 60 ? minuteLabel(minutes) : `${num(Math.floor(minutes / 60))} س و${num(minutes % 60)} د`
+const goals: Record<AchievementId, (stats: Stats, progress: Progress) => boolean> = {
+  'first-step': (stats) => stats.completed.size >= 1,
+  'finding-balance': (stats) => stats.completed.size >= 2,
+  'steady-feet': (stats) => levelDone(stats, 1),
+  'stability-builder': (stats) => levelDone(stats, 2),
+  'small-wins': (_stats, progress) => progress.sessions.length >= 3,
+  'ready-to-roll': (stats) => levelDone(stats, 4),
 }
 
-const oldQuestTitles = ['Find Your Balance', 'Build Stability', 'Improve Coordination']
+export const achievements = achievementIds.map((id) => ({ id, goal: goals[id] }))
 
-export function planTitle(plan: Plan) {
-  if (!plan.minutes) return exerciseIndex.get(plan.queue[0])!.title
-  const legacyLevel = oldQuestTitles.indexOf(plan.title)
-  return levels[legacyLevel]?.title ?? levels.find((level) => level.title === plan.title)?.title ?? sessionInfo[plan.minutes].title
+// New plans store a stable key as their title ("level:1", "session:5", or an exercise id).
+// Older saved plans stored display titles, so those are still recognized here.
+const legacyLevelTitles = new Map<string, LevelId>([
+  ['Find Your Balance', 1], ['Build Stability', 2], ['Improve Coordination', 3],
+  ['أساسيات التوازن', 1], ['ثباتٌ أقوى', 2], ['تناسق الحركة', 3],
+])
+
+export type PlanTitleKey =
+  | { kind: 'exercise'; exercise: Exercise }
+  | { kind: 'level'; level: LevelId }
+  | { kind: 'session'; minutes: Duration }
+
+export function planTitleKey(plan: Plan): PlanTitleKey {
+  if (!plan.minutes) return { kind: 'exercise', exercise: exerciseIndex.get(plan.queue[0])! }
+  const match = /^level:([1-5])$/.exec(plan.title)
+  const level = match ? Number(match[1]) as LevelId : legacyLevelTitles.get(plan.title)
+  return level ? { kind: 'level', level } : { kind: 'session', minutes: plan.minutes }
 }
