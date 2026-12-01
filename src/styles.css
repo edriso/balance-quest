@@ -113,7 +113,8 @@ p { line-height: 1.65; }
 .summary-band { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-end: 17px; padding: 13px; border-radius: var(--radius); background: #edf2e8; }
 .summary-band div { display: grid; gap: 7px; flex: 1; min-inline-size: 0; }
 .callout { display: flex; align-items: flex-start; gap: 9px; background: #edf2e8; color: #3c5845; padding: 13px; border-radius: 11px; }
-.callout p { font-size: .875rem; }
+.callout strong { font-size: .875rem; }
+.callout ul { margin-block: 3px 0; padding-inline-start: 17px; font-size: .875rem; }
 .callout svg { margin-block-start: 1px; }
 .stat-grid, .achievement-grid { display: grid; gap: 10px; }
 .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -148,8 +149,8 @@ p { line-height: 1.65; }
 .finish-early { background: transparent; border: 0; margin-block-start: 3px; }
 .instruction { padding: 13px; }
 .instruction ol { margin-block: 10px; padding-inline-start: 22px; }
-.instruction li { padding-inline-start: 4px; line-height: 1.5; margin-block-end: 8px; }
-.instruction li::marker { color: var(--primary); font-weight: 800; }
+.instruction ol > li { padding-inline-start: 4px; line-height: 1.5; margin-block-end: 8px; }
+.instruction ol > li::marker { color: var(--primary); font-weight: 800; }
 .mistake { margin-block: 12px; color: var(--muted); }
 .mistake strong { display: block; color: var(--ink); }
 .instruction details { border-block-start: 1px solid var(--line); }

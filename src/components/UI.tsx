@@ -16,7 +16,7 @@ export function Shell({ page, children }: { page: 'home' | 'progress'; children:
       <header className="sidebar">
         <a href="#home" className="brand">
           <span className="brand-mark"><Navigation aria-hidden="true" size={21} strokeWidth={2.1} /><i /></span>
-          <span><strong>رحلة التوازن</strong><small>خطوات صغيرة نحو ثبات أكبر</small></span>
+          <span><strong>رحلة التوازن</strong><small>تدرّب على التوازن خطوة خطوة</small></span>
         </a>
         <nav aria-label="التنقّل الرئيسي">
           {navigation.map(({ id, label, Icon }) => (
@@ -28,7 +28,7 @@ export function Shell({ page, children }: { page: 'home' | 'progress'; children:
         </nav>
         <aside className="sidebar-tip">
           <span className="tip-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
-          <div><strong>تدرّب على مهل</strong><p>كرّر التمرين حتى تشعر بالثبات.</p></div>
+          <div><strong>تدرّب على مهل</strong><p>كرّر التمرين حتى يصبح أسهل.</p></div>
         </aside>
       </header>
       <main id="main" tabIndex={-1} className="main">{children}</main>
@@ -56,5 +56,17 @@ export function LevelSummary({ level, stats }: { level: Level; stats: Stats }) {
       </span>
       <span className="level-chevron" aria-hidden="true" />
     </summary>
+  )
+}
+
+export function SafetyNote({ steps }: { steps: readonly string[] }) {
+  return (
+    <div className="callout">
+      <ShieldCheck size={21} aria-hidden="true" />
+      <div>
+        <strong>قبل أن تبدأ</strong>
+        <ul>{steps.map((step) => <li key={step}>{step}</li>)}</ul>
+      </div>
+    </div>
   )
 }

@@ -1,6 +1,6 @@
-import { Award, Bike, Check, ChevronLeft, Clock3, Compass, Footprints, Play, ShieldCheck, Sparkles, Target, Trophy, Zap } from 'lucide-react'
+import { Award, Bike, Check, ChevronLeft, Clock3, Compass, Footprints, Play, Sparkles, Target, Trophy, Zap } from 'lucide-react'
 import { HeroArt } from '../components/Art'
-import { LevelSummary, Meter } from '../components/UI'
+import { LevelSummary, Meter, SafetyNote } from '../components/UI'
 import { dateLabel, minuteLabel, num } from '../locale'
 import { difficulty, durations, exercises, exerciseIndex, forLevel, levels, outdoorSafety, rideNames, sessionInfo, type Duration, type Exercise, type Level, type Ride } from '../training/library'
 import { achievements, planTitle, practiceTime, type Progress, type Stats } from '../training/progress'
@@ -26,16 +26,16 @@ export function Home({ progress, stats, openLevel, startSession, startQuest, sta
   return (
     <>
       <header className="home-heading" id="home">
-        <div><h1>خطوة أقرب إلى الثبات</h1><p className="subheading">تمارين قصيرة تساعدك على التدرّب على التوازن والاستعداد للركوب.</p></div>
+        <div><h1>خطوة أقرب إلى الثبات</h1><p className="subheading">تدرّب على التوازن في البيت، خطوة خطوة. بعدها جرّب الركوب مع شخص بالغ.</p></div>
       </header>
       <section className="hero" aria-labelledby="quest-heading">
         <div className="hero-copy">
-          <span className="quest-label"><Sparkles size={15} aria-hidden="true" /> {draft ? 'تدريب قيد المتابعة' : 'تمرين مقترح'}</span>
+          <span className="quest-label"><Sparkles size={15} aria-hidden="true" /> {draft ? 'تدريب يمكنك متابعته' : 'تمرين مقترح'}</span>
           <h2 id="quest-heading">{draft ? planTitle(draft) : journeyComplete ? 'عُد إلى الأساسيات' : stats.current.title}</h2>
-          <p>{draft ? exerciseIndex.get(draft.queue[draft.index])?.title : journeyComplete ? 'حافظ على وتيرتك بجلسة قصيرة من التمارين المنزلية.' : stats.current.description}</p>
+          <p>{draft ? exerciseIndex.get(draft.queue[draft.index])?.title : journeyComplete ? 'جرّب من جديد بعض التمارين التي بدأت بها.' : stats.current.description}</p>
           <div className="hero-meta">
             {draft
-              ? (draft.minutes ? <><Clock3 size={16} aria-hidden="true" /> التمرين {num(draft.index + 1)} من {num(draft.queue.length)}</> : <><Compass size={16} aria-hidden="true" /> تدريب فردي</>)
+              ? (draft.minutes ? <><Clock3 size={16} aria-hidden="true" /> التمرين {num(draft.index + 1)} من {num(draft.queue.length)}</> : <><Compass size={16} aria-hidden="true" /> تمرين واحد</>)
               : stats.current.id < 4 || journeyComplete
               ? <><Clock3 size={16} aria-hidden="true" /> {minuteLabel(5)}<i /> {journeyComplete ? 'في المنزل' : `المستوى ${num(stats.current.id)}`}</>
               : <><Compass size={16} aria-hidden="true" /> {stats.current.kind}</>}
@@ -47,7 +47,7 @@ export function Home({ progress, stats, openLevel, startSession, startQuest, sta
         <HeroArt />
       </section>
       <section className="home-section" id="practice" aria-labelledby="quick-heading">
-        <div className="section-heading"><div><h2 id="quick-heading" tabIndex={-1}>تدريب سريع</h2><p>اختر المدة المناسبة لك. سنرتّب لك التمارين.</p></div></div>
+        <div className="section-heading"><div><h2 id="quick-heading" tabIndex={-1}>تدريب سريع</h2><p>كم دقيقة لديك؟ اختر الوقت وسنرتّب لك التمارين.</p></div></div>
         <div className="quick-grid">
           {durations.map((minutes) => {
             const item = sessionInfo[minutes]
@@ -69,8 +69,8 @@ export function Home({ progress, stats, openLevel, startSession, startQuest, sta
               <p>{level.description}</p>
               {level.id === 5 ? (
                 <>
-                  <div className="callout"><ShieldCheck aria-hidden="true" size={21} /><p>{outdoorSafety}</p></div>
-                  <p className="ride-progression">ابدأ بالسير المستقيم والتوقّف. انتقل إلى المنعطفات عندما تتمكّن من التوقّف بثبات مع مشرفك.</p>
+                  <SafetyNote steps={outdoorSafety} />
+                  <p className="ride-progression">ابدأ بالسير في خط مستقيم. تدرّب على التوقّف أولًا. جرّب الدوران عندما تستطيع التوقّف بسهولة.</p>
                   {(['Bicycle', 'E-scooter'] as const).map((ride) => <RideGroup key={ride} ride={ride} stats={stats} startExercise={startExercise} />)}
                 </>
               ) : <ExerciseList items={forLevel(level.id)} stats={stats} startExercise={startExercise} />}
@@ -114,10 +114,10 @@ export function ProgressPage({ progress, stats }: OverviewProps) {
   const unlocked = achievements.filter((item) => item.goal(stats, progress)).length
   return (
     <>
-      <header className="page-heading"><h1>تقدّمي</h1><p className="subheading">تابع التمارين التي أنجزتها والوقت الذي خصّصته للتدريب.</p></header>
+      <header className="page-heading"><h1>تقدّمي</h1><p className="subheading">هنا ترى ما تمرّنت عليه وكم استغرق تدريبك.</p></header>
       <div className="summary-band"><span className="icon-tile green"><Footprints size={23} aria-hidden="true" /></span><div><strong>أكملت {num(stats.completed.size)} من {num(exercises.length)} تمرينًا</strong><Meter value={stats.completed.size} max={exercises.length} label="التقدّم في مسار التمارين" /></div><a href="#journey" className="text-link">مسار التمارين</a></div>
       <div className="stat-grid">
-        {[{ label: 'جلسات مكتملة', value: num(progress.sessions.length), Icon: Target, color: 'yellow' }, { label: 'إجمالي وقت التدريب', value: practiceTime(stats.seconds), Icon: Clock3, color: 'peach' }, { label: 'نقاط الخبرة', value: num(stats.xp), Icon: Zap, color: 'green' }].map(({ label, value, Icon, color }) => (
+        {[{ label: 'جلسات مكتملة', value: num(progress.sessions.length), Icon: Target, color: 'yellow' }, { label: 'وقت التدريب', value: practiceTime(stats.seconds), Icon: Clock3, color: 'peach' }, { label: 'نقاط الخبرة', value: num(stats.xp), Icon: Zap, color: 'green' }].map(({ label, value, Icon, color }) => (
           <div className="stat panel" key={label}><span className={`icon-tile ${color}`}><Icon size={20} aria-hidden="true" /></span><strong>{value}</strong><span>{label}</span></div>
         ))}
       </div>
@@ -133,7 +133,7 @@ export function ProgressPage({ progress, stats }: OverviewProps) {
             {achievements.map((item, index) => {
               const Icon = awardIcons[index]
               const earned = item.goal(stats, progress)
-              return <article key={item.title} className={`achievement panel ${earned ? 'earned' : ''}`}><span className="icon-tile yellow"><Icon size={21} aria-hidden="true" /></span><div><h3>{item.title}</h3><p>{item.description}</p><small>{earned ? 'مكتمل' : 'قيد الإنجاز'}</small></div></article>
+              return <article key={item.title} className={`achievement panel ${earned ? 'earned' : ''}`}><span className="icon-tile yellow"><Icon size={21} aria-hidden="true" /></span><div><h3>{item.title}</h3><p>{item.description}</p><small>{earned ? 'مكتمل' : 'أكمل التمارين لتحصل عليه'}</small></div></article>
             })}
           </div>
         </details>

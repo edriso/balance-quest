@@ -143,7 +143,7 @@ export const achievements = [
   { title: 'خطوات ثابتة', description: 'أكمل تمارين أساسيات التوازن.', goal: (stats: Stats) => levelDone(stats, 1) },
   { title: 'ثبات أقوى', description: 'أكمل تمارين المستوى الثاني.', goal: (stats: Stats) => levelDone(stats, 2) },
   { title: 'إنجازات صغيرة', description: 'أكمل ثلاث جلسات تدريب سريع.', goal: (_stats: Stats, progress: Progress) => progress.sessions.length >= 3 },
-  { title: 'أساسيات الركوب', description: 'أكمل تمارين التحضير دون سير.', goal: (stats: Stats) => levelDone(stats, 4) },
+  { title: 'أساسيات الركوب', description: 'أكمل تمارين الاستعداد قبل الركوب.', goal: (stats: Stats) => levelDone(stats, 4) },
 ]
 export type Stats = ReturnType<typeof summarize>
 const levelDone = (stats: Stats, level: Level['id']) => stats.byLevel[level - 1] === forLevel(level).length
