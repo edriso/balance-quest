@@ -109,7 +109,7 @@ export const ar: Copy = {
     moreExercises: 'المزيد من التمارين',
 
     underMinute: 'أقل من دقيقة',
-    hoursMinutes: (hours, minutes) => `${hours} س و${minutes} د`,
+    hoursMinutes: (hours, minutes) => `${hours}\u00a0س و${minutes}\u00a0د`,
   },
   levels: {
     1: { title: 'أساسيات التوازن', description: 'ابدأ بوقفة سهلة، ثم خذ خطواتك الأولى.' },

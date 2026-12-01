@@ -12,7 +12,7 @@ export const en: Copy = {
   ui: {
     skip: 'Skip to content',
     brand: 'Balance Quest',
-    tagline: 'Practice balance step by step',
+    tagline: 'Balance, step by step',
     nav: { label: 'Main navigation', home: 'Training', progress: 'My progress' },
     tip: { title: 'Take it slow', text: 'Repeat an exercise until it feels easier.' },
     done: 'Done',
@@ -108,7 +108,7 @@ export const en: Copy = {
     moreExercises: 'More exercises',
 
     underMinute: 'Under a minute',
-    hoursMinutes: (hours, minutes) => `${hours} h ${minutes} min`,
+    hoursMinutes: (hours, minutes) => `${hours}\u00a0h ${minutes}\u00a0min`,
   },
   levels: {
     1: { title: 'Balance basics', description: 'Start with an easy stance, then take your first steps.' },

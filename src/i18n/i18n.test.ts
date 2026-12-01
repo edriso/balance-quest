@@ -56,9 +56,9 @@ describe('formatting', () => {
     expect(formats.en.timerLabel(65)).toBe('1:05')
     expect(formats.en.practiceTime(30, en.ui)).toBe('Under a minute')
     expect(formats.en.practiceTime(12 * 60, en.ui)).toBe('12 min')
-    expect(formats.en.practiceTime(125 * 60, en.ui)).toBe('2 h 5 min')
+    expect(formats.en.practiceTime(125 * 60, en.ui)).toBe('2\u00a0h 5\u00a0min')
     expect(formats.ar.practiceTime(12 * 60, ar.ui)).toBe('١٢ دقيقة')
-    expect(formats.ar.practiceTime(125 * 60, ar.ui)).toBe('٢ س و٥ د')
+    expect(formats.ar.practiceTime(125 * 60, ar.ui)).toBe('٢\u00a0س و٥\u00a0د')
   })
 
   it('reads practice minutes typed with any digits', () => {
