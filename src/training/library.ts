@@ -215,6 +215,22 @@ export function makeQueue(minutes: Duration, latestLevel: number, focus?: 1 | 2 
   return Array.from({ length: count }, (_, index) => ordered[index % ordered.length].id)
 }
 
+export const encouragements = [
+  'خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.',
+  'لا تستعجل. الثبات يأتي مع التكرار.',
+  'اهتززت قليلًا؟ لا بأس، هكذا نتعلّم التوازن.',
+  'خمس دقائق اليوم تكفي. هيّا بنا!',
+  'إذا صعب التمرين، فجرّب الطريقة الأسهل. هذا تقدّم أيضًا.',
+  'تنفّس بهدوء، وانظر أمامك، ثم ابدأ.',
+  'أنت تتعلّم مهارة جديدة. افخر بكل خطوة!',
+]
+
+export function encouragementFor(time: number) {
+  const date = new Date(time)
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
+  return encouragements[day % encouragements.length]
+}
+
 export const indoorSafety = [
   'اختر أرضًا مستوية لا تنزلق عليها، وأبعد الأشياء عن طريقك.',
   'تدرّب قرب جدار أو طاولة لا تتحرّك.',

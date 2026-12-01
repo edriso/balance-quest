@@ -2,7 +2,7 @@ import { Award, Bike, Check, ChevronLeft, Clock3, Compass, Footprints, Play, Spa
 import { HeroArt } from '../components/Art'
 import { LevelSummary, Meter, SafetyNote } from '../components/UI'
 import { dateLabel, minuteLabel, num } from '../locale'
-import { difficulty, durations, exercises, exerciseIndex, forLevel, levels, outdoorSafety, rideNames, sessionInfo, type Duration, type Exercise, type Level, type Ride } from '../training/library'
+import { difficulty, durations, encouragementFor, exercises, exerciseIndex, forLevel, levels, outdoorSafety, rideNames, sessionInfo, type Duration, type Exercise, type Level, type Ride } from '../training/library'
 import { achievements, planTitle, practiceTime, type Progress, type Stats } from '../training/progress'
 
 interface OverviewProps {
@@ -23,14 +23,17 @@ const quickIcons = { 5: Zap, 10: Target, 15: Sparkles }
 export function Home({ progress, stats, openLevel, startSession, startQuest, startExercise, toggleRest }: HomeProps) {
   const journeyComplete = stats.completed.size === exercises.length
   const { draft } = progress
+  const returning = progress.entries.length > 0 || draft !== null
   return (
     <>
       <header className="home-heading" id="home">
-        <div><h1>خطوة أقرب إلى الثبات</h1><p className="subheading">تدرّب على التوازن في البيت، خطوة خطوة. بعدها جرّب الركوب مع شخص بالغ.</p></div>
+        {returning
+          ? <div><h1>أهلًا بعودتك!</h1><p className="subheading">{encouragementFor(Date.now())}</p></div>
+          : <div><h1>أهلًا بك! هيّا نتدرّب</h1><p className="subheading">تدرّب على التوازن في البيت خطوة خطوة، ثم جرّب الركوب مع شخص بالغ.</p></div>}
       </header>
       <section className="hero" aria-labelledby="quest-heading">
         <div className="hero-copy">
-          <span className="quest-label"><Sparkles size={15} aria-hidden="true" /> {draft ? 'تدريب يمكنك متابعته' : 'تمرين مقترح'}</span>
+          <span className="quest-label"><Sparkles size={15} aria-hidden="true" /> {draft ? 'تابع من حيث توقّفت' : 'مهمّة اليوم'}</span>
           <h2 id="quest-heading">{draft ? planTitle(draft) : journeyComplete ? 'عُد إلى الأساسيات' : stats.current.title}</h2>
           <p>{draft ? exerciseIndex.get(draft.queue[draft.index])?.title : journeyComplete ? 'جرّب من جديد بعض التمارين التي بدأت بها.' : stats.current.description}</p>
           <div className="hero-meta">
@@ -124,7 +127,7 @@ export function ProgressPage({ progress, stats }: OverviewProps) {
       <section className="home-section">
         <div className="section-heading"><h2>آخر التمارين</h2></div>
         {recent.length ? <ul className="activity panel">{recent.map((item) => <li key={item.id}><Check size={17} aria-hidden="true" /><strong>{exerciseIndex.get(item.exerciseId)?.title}</strong><time dateTime={new Date(item.at).toISOString()}>{dateLabel(item.at)}</time></li>)}</ul>
-          : <div className="empty panel"><Footprints size={28} aria-hidden="true" /><h3>كل رحلة تبدأ بخطوة</h3><p>ستظهر هنا التمارين التي تكملها.</p><a href="#practice" className="button secondary">اختر جلسة تدريب</a></div>}
+          : <div className="empty panel"><Footprints size={28} aria-hidden="true" /><h3>كل رحلة تبدأ بخطوة</h3><p>أكمل تمرينك الأول وستراه هنا.</p><a href="#practice" className="button secondary">اختر جلسة تدريب</a></div>}
       </section>
       <section className="home-section">
         <details className="award-disclosure">
@@ -133,7 +136,7 @@ export function ProgressPage({ progress, stats }: OverviewProps) {
             {achievements.map((item, index) => {
               const Icon = awardIcons[index]
               const earned = item.goal(stats, progress)
-              return <article key={item.title} className={`achievement panel ${earned ? 'earned' : ''}`}><span className="icon-tile yellow"><Icon size={21} aria-hidden="true" /></span><div><h3>{item.title}</h3><p>{item.description}</p><small>{earned ? 'مكتمل' : 'أكمل التمارين لتحصل عليه'}</small></div></article>
+              return <article key={item.title} className={`achievement panel ${earned ? 'earned' : ''}`}><span className="icon-tile yellow"><Icon size={21} aria-hidden="true" /></span><div><h3>{item.title}</h3><p>{item.description}</p><small>{earned ? 'حصلت عليه!' : 'لم تحصل عليه بعد'}</small></div></article>
             })}
           </div>
         </details>

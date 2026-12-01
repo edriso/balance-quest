@@ -125,7 +125,7 @@ export function Rest({ nextTitle, startAt, duration, next }: { nextTitle: string
   return (
     <section className="result panel">
       <span className="icon-tile green"><Clock3 size={27} aria-hidden="true" /></span>
-      <h1 ref={heading} tabIndex={-1}>{remaining ? 'خذ استراحة قصيرة' : 'تابع عندما تكون جاهزًا'}</h1>
+      <h1 ref={heading} tabIndex={-1}>{remaining ? 'خذ نفسًا واسترح قليلًا' : 'جاهز؟ هيّا نتابع!'}</h1>
       <bdi dir="ltr" className="timer" role="timer" aria-label="وقت الاستراحة المتبقّي">{timerLabel(remaining)}</bdi>
       <p>التمرين التالي · {nextTitle}</p>
       <button className="button primary" type="button" onClick={next}>التمرين التالي</button>
@@ -150,9 +150,9 @@ export function Result({ result }: { result: ResultInfo }) {
     <section className="result panel">
       <span className={`icon-tile yellow ${result.total ? 'celebrate' : ''}`}><Trophy size={30} aria-hidden="true" /></span>
       <h1 ref={heading} tabIndex={-1}>{result.title}</h1>
-      <p>{result.total ? 'لاحظ أي حركة أصبحت أسهل عليك اليوم.' : 'يمكنك تجربة تدريب آخر في أي وقت.'}</p>
+      <p>{result.total ? 'هل لاحظت حركة صارت أسهل عليك اليوم؟ هذا تقدّمك.' : 'لا بأس! عُد وتدرّب متى شئت.'}</p>
       {result.total > 0 && <p className="result-stats">التمارين المكتملة: {num(result.total)}{result.xp > 0 && ` · نقاط الخبرة المكتسبة: ${num(result.xp)}`}</p>}
-      {result.newAwards.length > 0 && <p className="result-award"><Sparkles size={18} aria-hidden="true" /> إنجازات جديدة: {result.newAwards.join('، ')}</p>}
+      {result.newAwards.length > 0 && <p className="result-award"><Sparkles size={18} aria-hidden="true" /> {result.newAwards.length === 1 ? 'إنجاز جديد' : 'إنجازات جديدة'}: {result.newAwards.join('، ')}</p>}
       <div className="result-actions"><a href="#home" className="button primary">العودة إلى التدريب</a><a href={result.session ? '#progress' : `#level/${result.level}`} className="button secondary">{result.session ? 'عرض التقدّم' : 'المزيد من التمارين'}</a></div>
     </section>
   )

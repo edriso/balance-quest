@@ -129,7 +129,7 @@ export default function App() {
     const xp = (after.completed.size - before.completed.size) * exerciseXp
     const newAwards = achievements.filter((award) => award.goal(after, next) && !award.goal(before, priorToSession))
     setResult({
-      title: series.length ? (plan.minutes ? 'أحسنت، اكتملت الجلسة!' : 'أحسنت، اكتمل التمرين!') : 'انتهت الجلسة',
+      title: series.length ? (plan.minutes ? 'أحسنت! أكملت الجلسة' : 'رائع! أكملت التمرين') : 'انتهت الجلسة',
       total: series.length,
       xp,
       newAwards: newAwards.map((award) => award.title),

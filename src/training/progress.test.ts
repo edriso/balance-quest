@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { durations, exerciseIndex, exercises, forLevel, makeQueue, sessionInfo } from './library'
+import { durations, encouragementFor, encouragements, exerciseIndex, exercises, forLevel, makeQueue, sessionInfo } from './library'
 import { achievements, clockElapsed, createPlan, emptyClock, emptyProgress, loadProgress, logExercise, logSession, saveProgress, storageKey, summarize } from './progress'
 
 afterEach(() => localStorage.clear())
@@ -10,6 +10,15 @@ describe('training library', () => {
     expect(exerciseIndex.size).toBe(exercises.length)
     expect(forLevel(5).filter((item) => item.ride === 'Bicycle')).toHaveLength(6)
     expect(forLevel(5).filter((item) => item.ride === 'E-scooter')).toHaveLength(6)
+  })
+
+  it('keeps the daily encouragement the same all day and changes it the next day', () => {
+    const morning = new Date(2026, 11, 1, 0, 5).getTime()
+    const night = new Date(2026, 11, 1, 23, 55).getTime()
+    const tomorrow = new Date(2026, 11, 2, 9, 0).getTime()
+    expect(encouragementFor(morning)).toBe(encouragementFor(night))
+    expect(encouragementFor(tomorrow)).not.toBe(encouragementFor(morning))
+    expect(encouragements).toContain(encouragementFor(tomorrow))
   })
 
   it('keeps quick practice close to the selected duration with safe beginner defaults', () => {
